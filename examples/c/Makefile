@@ -25,7 +25,7 @@ CFLAGS := -g -Wall
 ALL_LDFLAGS := $(LDFLAGS) $(EXTRA_LDFLAGS)
 
 APPS = minimal minimal_legacy minimal_ns bootstrap bootstrap_legacy uprobe kprobe fentry \
-       usdt sockfilter tc ksyscall task_iter lsm
+       usdt sockfilter tc ksyscall task_iter lsm uprobe_nginx
 
 CARGO ?= $(shell which cargo)
 ifeq ($(strip $(CARGO)),)
@@ -134,5 +134,6 @@ $(APPS): %: $(OUTPUT)/%.o $(LIBBPF_OBJ) | $(OUTPUT)
 # delete failed targets
 .DELETE_ON_ERROR:
 
-# keep intermediate (.skel.h, .bpf.o, etc) targets
-.SECONDARY:
+# Keep only generated intermediates, instead of marking all targets as
+# secondary (which also makes them "intermediate prerequisites" and breaks bash make-target completion).
+.SECONDARY: $(OUTPUT)/%.tmp.bpf.o $(OUTPUT)/%.bpf.o $(OUTPUT)/%.skel.h $(OUTPUT)/%.o
